@@ -40,7 +40,7 @@ function fullAnswers(exam) {
         const values = {};
         Object.entries(it.blanks).forEach(([k, b]) => {
           const a = Array.isArray(b.answer) ? b.answer[0] : b.answer;
-          values[k] = b.type === 'check' ? !!a : String(a);
+          values[k] = b.type === 'check' ? !!a : a === null ? '' : String(a);
         });
         answers[`${qi}-${ii}`] = { values };
       }

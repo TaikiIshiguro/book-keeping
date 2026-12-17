@@ -86,7 +86,7 @@
     }
     if (res && !res.blanks[id]) {
       const a = Array.isArray(spec.answer) ? spec.answer[0] : spec.answer;
-      const shown = spec.type === 'num' ? BK.fmtNum(a) : a;
+      const shown = a === null ? '（空欄）' : spec.type === 'num' ? BK.fmtNum(a) : a;
       field += `<span class="correct-ans">正解：${esc(shown)}</span>`;
     }
     return `<span class="blank-wrap">${field}</span>`;

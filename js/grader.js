@@ -62,6 +62,8 @@
   function blankCorrect(spec, value) {
     if (spec.type === 'check') return !!value === !!spec.answer;
     if (value == null) value = '';
+    // answer: null は「空欄のままが正解」（精算表の記入不要欄など）
+    if (spec.type === 'num' && spec.answer === null) return parseNum(value) === null;
     const answers = Array.isArray(spec.answer) ? spec.answer : [spec.answer];
     if (spec.type === 'num') {
       const v = parseNum(value);

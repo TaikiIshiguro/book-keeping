@@ -31,6 +31,7 @@
     const checked = {}; // 練習モードで「解答を確認」済みの小問
     let timer = null;
     let finished = false;
+    let userResized = false;
 
     /* ---------- 全体の枠 ---------- */
 
@@ -123,6 +124,8 @@
       if (!state.answers[k]) state.answers[k] = BK.render.emptyAnswer(item);
       const ans = state.answers[k];
 
+      // 精算表など横幅の広い解答欄は、利用者が境界を動かしていなければ解答側を広げる
+      if (!userResized) $('pane-problem').style.flexBasis = item.wideAnswer ? '34%' : '';
       $('problem').innerHTML = BK.render.problemHTML(Q, item);
       $('problem').scrollTop = 0;
 
@@ -296,6 +299,7 @@
     const splitter = $('splitter');
     splitter.addEventListener('pointerdown', (e) => {
       splitter.setPointerCapture(e.pointerId);
+      userResized = true;
       const main = $('main');
       const move = (ev) => {
         const rect = main.getBoundingClientRect();

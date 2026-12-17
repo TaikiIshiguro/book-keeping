@@ -321,6 +321,9 @@ input.chk.ng { outline: 2px solid var(--ng); }
 .form-answer table.check-table td { text-align: center; }
 .form-answer table.check-table th.vert { writing-mode: vertical-rl; padding: 6px 2px; font-size: 13px; }
 .form-answer table.ledger td, .form-answer table.ledger th { padding: 2px 4px; font-size: 14px; }
+.form-answer table.worksheet td, .form-answer table.worksheet th { padding: 1px 3px; font-size: 13px; }
+.form-answer table.worksheet input.amount { height: 26px; font-size: 13px; }
+.form-answer table.worksheet .ws-total td { background: #f2f4f7; font-weight: bold; }
 .blank-wrap { display: inline-flex; flex-direction: column; vertical-align: middle; }
 .blank.ok { border-color: var(--ok); background: #eef8f0 !important; }
 .blank.ng { border-color: var(--ng); background: #fdeeee !important; }

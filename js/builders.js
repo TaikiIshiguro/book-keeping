@@ -85,5 +85,177 @@
       </table>`;
   }
 
-  BK.B = { J, num, fmt, trialBalance, trialBalanceForm };
+  /**
+   * 決算整理の計算機。決算整理前残高試算表と決算整理仕訳から、
+   * 整理後の残高・修正記入額を自動計算し、解答の数値を作る（手計算ミス防止）。
+   *   const c = closing('ラベル', [[借方, '科目', 貸方], ...]);
+   *   c.adj(1, [['仕入', 280000]], [['繰越商品', 280000]]);
+   *   c.bal('仕入')      // 整理後の借方残高（貸方残高ならマイナス）
+   */
+  function closing(label, preRows) {
+    const order = [];
+    const pre = {};
+    const adjD = {};
+    const adjC = {};
+    const entries = [];
+    let td = 0;
+    let tc = 0;
+    preRows.forEach(([d, name, c]) => {
+      order.push(name);
+      pre[name] = (d || 0) - (c || 0);
+      td += d || 0;
+      tc += c || 0;
+    });
+    const all = order.slice();
+    if (td !== tc) console.warn(`[${label}] 決算整理前残高試算表の貸借が一致しません: ${td} / ${tc}`);
+
+    const api = {
+      preRows,
+      order,
+      adj(no, dr, cr) {
+        const sd = dr.reduce((a, r) => a + r[1], 0);
+        const sc = cr.reduce((a, r) => a + r[1], 0);
+        if (sd !== sc) console.warn(`[${label}] 決算整理仕訳 ${no} の貸借が一致しません: ${sd} / ${sc}`);
+        dr.forEach(([n, v]) => {
+          adjD[n] = (adjD[n] || 0) + v;
+          if (!all.includes(n)) all.push(n);
+        });
+        cr.forEach(([n, v]) => {
+          adjC[n] = (adjC[n] || 0) + v;
+          if (!all.includes(n)) all.push(n);
+        });
+        entries.push({ no, dr, cr });
+        return api;
+      },
+      pre: (n) => pre[n] || 0,
+      adjD: (n) => adjD[n] || 0,
+      adjC: (n) => adjC[n] || 0,
+      bal: (n) => (pre[n] || 0) + (adjD[n] || 0) - (adjC[n] || 0),
+      abs: (n) => Math.abs(api.bal(n)),
+      /** 整理後に残高がある全科目 */
+      names: () => all.filter((n) => api.bal(n) !== 0),
+      /** 収益・費用の科目一覧から当期純利益（貸方超過額）を計算 */
+      profit: (plNames) => -plNames.reduce((a, n) => a + api.bal(n), 0),
+      tbHTML: (title) => trialBalance(title, preRows),
+      /** 解説用の決算整理仕訳の表 */
+      entriesHTML() {
+        const body = entries
+          .map(({ no, dr, cr }) => {
+            const n = Math.max(dr.length, cr.length);
+            let rows = '';
+            for (let i = 0; i < n; i++) {
+              const d = dr[i];
+              const c = cr[i];
+              rows += `<tr>${i === 0 ? `<td rowspan="${n}">${no}</td>` : ''}<td>${d ? d[0] : ''}</td><td class="num">${d ? fmt(d[1]) : ''}</td><td>${c ? c[0] : ''}</td><td class="num">${c ? fmt(c[1]) : ''}</td></tr>`;
+            }
+            return rows;
+          })
+          .join('');
+        return `<p class="sub-h">決算整理仕訳</p><table><thead><tr><th></th><th>借方</th><th class="num">金額</th><th>貸方</th><th class="num">金額</th></tr></thead><tbody>${body}</tbody></table>`;
+      },
+    };
+    return api;
+  }
+
+  /**
+   * 精算表の解答欄。rows: [{ name, type: 'bs'|'pl', p: 配点 }]
+   * 試算表欄は closing の整理前残高から記入済みで表示。修正記入・損益計算書・貸借対照表の各欄は
+   * すべて入力欄で、行ごと（記入不要欄が空欄であることも含む）に採点する。
+   * 整理前試算表にない科目（追加科目）は試算表合計の下に並べる。
+   */
+  function worksheet(c, rows, blanks, groups, opts) {
+    opts = opts || {};
+    const W = opts.width || '5.2em';
+    const cell = (id, answer, g) => {
+      blanks[id] = num(answer || null, g, { width: W });
+      return `<td>[[${id}]]</td>`;
+    };
+    let plD = 0;
+    let plC = 0;
+    let bsD = 0;
+    let bsC = 0;
+    let tbD = 0;
+    let tbC = 0;
+    const line = (r, i) => {
+      const g = 'r' + i;
+      groups[g] = r.p || 0;
+      const pre = c.pre(r.name);
+      const bal = c.bal(r.name);
+      const d = bal > 0 ? bal : 0;
+      const cr = bal < 0 ? -bal : 0;
+      if (r.type === 'pl') {
+        plD += d;
+        plC += cr;
+      } else {
+        bsD += d;
+        bsC += cr;
+      }
+      const inTb = c.order.includes(r.name);
+      if (inTb) {
+        tbD += pre > 0 ? pre : 0;
+        tbC += pre < 0 ? -pre : 0;
+      }
+      return `<tr><td class="ws-name">${r.name}</td>
+        <td class="num">${inTb && pre > 0 ? fmt(pre) : ''}</td><td class="num">${inTb && pre < 0 ? fmt(-pre) : ''}</td>
+        ${cell(`w${i}_ad`, c.adjD(r.name), g)}${cell(`w${i}_ac`, c.adjC(r.name), g)}
+        ${cell(`w${i}_pd`, r.type === 'pl' ? d : 0, g)}${cell(`w${i}_pc`, r.type === 'pl' ? cr : 0, g)}
+        ${cell(`w${i}_bd`, r.type === 'bs' ? d : 0, g)}${cell(`w${i}_bc`, r.type === 'bs' ? cr : 0, g)}</tr>`;
+    };
+    const tbRows = rows.filter((r) => c.order.includes(r.name));
+    const addRows = rows.filter((r) => !c.order.includes(r.name));
+    c.order.forEach((n) => {
+      if (!rows.some((r) => r.name === n)) console.warn(`精算表に試算表の科目「${n}」がありません`);
+    });
+    let i = 0;
+    const tbHtml = tbRows.map((r) => line(r, i++)).join('');
+    const addHtml = addRows.map((r) => line(r, i++)).join('');
+    if (tbD !== tbC) console.warn(`精算表の試算表欄の貸借が一致しません: ${tbD} / ${tbC}`);
+    // 当期純利益（純損失）
+    const ni = plC - plD;
+    const gNi = 'rni';
+    groups[gNi] = opts.niPoints || 0;
+    const niCells = (k, v) => {
+      blanks[`ni_${k}`] = num(v || null, gNi, { width: W });
+      return `<td>[[ni_${k}]]</td>`;
+    };
+    if (bsD !== bsC + ni) console.warn(`精算表の貸借対照表欄が一致しません: ${bsD} / ${bsC + ni}`);
+    const niRow = `<tr><td class="ws-name">${ni >= 0 ? '当期純利益' : '当期純損失'}</td><td></td><td></td><td></td><td></td>
+      ${niCells('pd', ni > 0 ? ni : 0)}${niCells('pc', ni < 0 ? -ni : 0)}${niCells('bd', ni < 0 ? -ni : 0)}${niCells('bc', ni > 0 ? ni : 0)}</tr>`;
+    return {
+      netIncome: ni,
+      html: `
+        <table class="worksheet">
+          <thead>
+            <tr><th rowspan="2">勘定科目</th><th colspan="2">残高試算表</th><th colspan="2">修正記入</th><th colspan="2">損益計算書</th><th colspan="2">貸借対照表</th></tr>
+            <tr><th>借方</th><th>貸方</th><th>借方</th><th>貸方</th><th>借方</th><th>貸方</th><th>借方</th><th>貸方</th></tr>
+          </thead>
+          <tbody>
+            ${tbHtml}
+            <tr class="ws-total"><td></td><td class="num">${fmt(tbD)}</td><td class="num">${fmt(tbC)}</td><td colspan="6"></td></tr>
+            ${addHtml}
+            ${niRow}
+          </tbody>
+        </table>`,
+    };
+  }
+
+  /**
+   * closing の整理後残高から、決算整理後残高試算表の解答欄を作る。
+   * rows: [{ name, p }]（p を省略すると記入済みで表示、数値なら配点、文字列ならグループ名）
+   */
+  function adjustedTrialBalanceForm(c, rows, blanks, opts) {
+    c.names().forEach((n) => {
+      if (!rows.some((r) => r.name === n)) console.warn(`決算整理後残高試算表に「${n}」がありません`);
+    });
+    let i = 0;
+    const tbRows = rows.map((r) => {
+      const v = c.bal(r.name);
+      if (v === 0) console.warn(`決算整理後残高試算表：「${r.name}」の残高がゼロです`);
+      const val = r.p === undefined ? Math.abs(v) : { id: `t${i++}`, a: Math.abs(v), p: r.p };
+      return v > 0 ? [val, r.name, null] : [null, r.name, val];
+    });
+    return trialBalanceForm(tbRows, blanks, opts);
+  }
+
+  BK.B = { J, num, fmt, trialBalance, trialBalanceForm, closing, worksheet, adjustedTrialBalanceForm };
 })();
