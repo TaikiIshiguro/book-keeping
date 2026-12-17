@@ -40,10 +40,7 @@
       <div class="cbt">
         <header class="cbt-header">
           <div class="cbt-title">日商簿記${esc(grade.label)}　${esc(exam.title)}<span class="cbt-mode">${esc(modeLabel)}</span></div>
-          <div class="cbt-timer" ${practice ? 'hidden' : ''}>残り時間 <span id="timer">${BK.fmtTime(state.remaining)}</span></div>
-          <button class="btn btn-end" id="btn-end">${practice ? '採点して終了' : '試験終了'}</button>
         </header>
-        <nav class="cbt-qtabs" id="qtabs" aria-label="大問"></nav>
         <nav class="cbt-items" id="items" aria-label="小問"></nav>
         <main class="cbt-main" id="main">
           <section class="pane pane-problem" id="pane-problem">
@@ -56,11 +53,16 @@
             <div class="pane-body" id="answer"></div>
           </section>
         </main>
-        <footer class="cbt-footer">
+        <div class="cbt-tools">
           <button class="btn" id="btn-prev">◀ 前へ</button>
           <label class="flag-toggle"><input type="checkbox" id="chk-flag"> 見直し</label>
           <span class="progress-text" id="progress-text"></span>
           <button class="btn" id="btn-next">次へ ▶</button>
+        </div>
+        <footer class="cbt-bottom">
+          <nav class="cbt-qtabs" id="qtabs" aria-label="大問"></nav>
+          <div class="cbt-timer" ${practice ? 'hidden' : ''}>残り時間：<span id="timer">${BK.fmtTime(state.remaining)}</span></div>
+          <button class="btn btn-end" id="btn-end">${practice ? '採点して終了' : '試験終了'}</button>
         </footer>
       </div>`;
 

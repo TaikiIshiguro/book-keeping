@@ -28,7 +28,9 @@
       const amt = parseNum(r[amtKey]);
       if (!acc && amt == null) continue; // 空行
       if (!acc || amt == null || isNaN(amt) || amt <= 0) return null; // 片方だけ・不正な金額
-      map[acc] = (map[acc] || 0) + amt;
+      // 日商ネット試験の注意事項：同じ勘定科目を借方（貸方）で2回使うと不正解
+      if (map[acc] != null) return null;
+      map[acc] = amt;
     }
     return map;
   }
@@ -46,7 +48,7 @@
     return ka.every((k) => b[k] === a[k]);
   }
 
-  /** 仕訳問題：行の順序・同一科目の分割は不問。全体一致で得点 */
+  /** 仕訳問題：行の順序は不問。同じ科目を同じ側で2回使うと不正解。全体一致で得点 */
   function gradeJournal(item, ans) {
     const rows = (ans && ans.rows) || [];
     const d = sideMap(rows, 'da', 'dm');

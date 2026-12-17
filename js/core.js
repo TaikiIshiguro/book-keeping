@@ -61,6 +61,11 @@
         }
         if (item.type === 'journal') {
           const sum = (side) => item.answer[side].reduce((a, r) => a + r[1], 0);
+          ['debit', 'credit'].forEach((side) => {
+            const names = item.answer[side].map((r) => r[0]);
+            if (new Set(names).size !== names.length)
+              console.warn(`[${exam.id}] 第${qi + 1}問 ${ii + 1}: 同じ勘定科目が同じ側に2回あります`);
+          });
           if (sum('debit') !== sum('credit'))
             console.warn(`[${exam.id}] 第${qi + 1}問 ${ii + 1}: 貸借が一致しません`);
           [...item.answer.debit, ...item.answer.credit].forEach(([acc]) => {

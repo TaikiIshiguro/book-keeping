@@ -156,45 +156,46 @@ body.in-exam { overflow: hidden; }
   align-items: center;
   gap: 16px;
   padding: 0 16px;
-  height: 48px;
+  height: 40px;
   background: var(--navy);
   color: #fff;
   flex-shrink: 0;
 }
 .cbt-title { flex: 1; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cbt-mode { margin-left: 12px; font-weight: normal; font-size: 13px; padding: 1px 8px; border: 1px solid rgba(255,255,255,.6); border-radius: 3px; }
-.cbt-timer {
-  background: #fff;
+
+/* 画面下部：大問ボタン（左）・残り時間（中央）・試験終了（右）
+   日商の公式Q&Aにある「画面下部に第1問・第2問のボタン」「画面右下に試験終了ボタン」に合わせた配置 */
+.cbt-bottom {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 12px;
+  background: var(--navy-dark);
+  color: #fff;
+  flex-shrink: 0;
+}
+.cbt-qtabs { display: flex; gap: 4px; flex: 1; }
+.qtab {
+  padding: 4px 16px;
+  border: 1px solid #8fa6c4;
+  background: #eef1f5;
   color: var(--text);
-  padding: 2px 12px;
+  cursor: pointer;
   border-radius: 3px;
+  font-weight: bold;
+}
+.qtab small { font-weight: normal; margin-left: 2px; }
+.qtab.active { background: var(--blue); color: #fff; border-color: #fff; }
+.cbt-timer {
+  flex: 0 0 auto;
   font-size: 14px;
   white-space: nowrap;
 }
 .cbt-timer span { font-weight: bold; font-variant-numeric: tabular-nums; font-size: 16px; }
-.cbt-timer.warn { background: #ffe1e1; }
-.cbt-timer.warn span { color: var(--ng); }
+.cbt-timer.warn span { color: #ffb4b4; }
+.cbt-bottom .cbt-timer + .btn-end, .cbt-bottom .btn-end { margin-left: auto; }
 .btn-end { background: linear-gradient(#fff, #f1d6d6); border-color: #9c4a4a; }
-
-.cbt-qtabs {
-  display: flex;
-  gap: 2px;
-  padding: 6px 12px 0;
-  background: #d3d8df;
-  border-bottom: 2px solid var(--blue);
-  flex-shrink: 0;
-}
-.qtab {
-  padding: 5px 22px;
-  border: 1px solid var(--gray-line);
-  border-bottom: none;
-  background: #eef1f5;
-  cursor: pointer;
-  border-radius: 3px 3px 0 0;
-  font-weight: bold;
-}
-.qtab small { font-weight: normal; margin-left: 2px; }
-.qtab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 
 .cbt-items {
   display: flex;
@@ -244,7 +245,7 @@ body.in-exam { overflow: hidden; }
 .splitter { width: 6px; background: #c9ced6; cursor: col-resize; flex-shrink: 0; touch-action: none; }
 .splitter:hover { background: var(--blue); }
 
-.cbt-footer {
+.cbt-tools {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -253,7 +254,7 @@ body.in-exam { overflow: hidden; }
   border-top: 1px solid var(--gray-line);
   flex-shrink: 0;
 }
-.cbt-footer #btn-next { margin-left: auto; }
+.cbt-tools #btn-next { margin-left: auto; }
 .flag-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
 .flag-toggle input { width: 16px; height: 16px; accent-color: var(--flag); }
 .progress-text { font-size: 13px; color: var(--text-sub); }
