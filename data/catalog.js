@@ -18,5 +18,10 @@
     { id: 'g2-03', grade: 2, number: 3, file: 'data/g2/03.js', questions: g2 },
     { id: 'g2-04', grade: 2, number: 4, file: 'data/g2/04.js', questions: g2 },
     { id: 'g2-05', grade: 2, number: 5, file: 'data/g2/05.js', questions: g2 },
+    { id: 'g2-06', grade: 2, number: 6, file: 'data/g2/06.js', questions: g2 },
+    { id: 'g2-07', grade: 2, number: 7, file: 'data/g2/07.js', questions: g2 },
+    { id: 'g2-08', grade: 2, number: 8, file: 'data/g2/08.js', questions: g2 },
+    { id: 'g2-09', grade: 2, number: 9, file: 'data/g2/09.js', questions: g2 },
+    { id: 'g2-10', grade: 2, number: 10, file: 'data/g2/10.js', questions: g2 },
   ]);
 })();
