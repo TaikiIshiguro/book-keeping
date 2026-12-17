@@ -7,5 +7,10 @@
     { id: 'g3-03', grade: 3, number: 3, file: 'data/g3/03.js', questions: g3 },
     { id: 'g3-04', grade: 3, number: 4, file: 'data/g3/04.js', questions: g3 },
     { id: 'g3-05', grade: 3, number: 5, file: 'data/g3/05.js', questions: g3 },
+    { id: 'g3-06', grade: 3, number: 6, file: 'data/g3/06.js', questions: g3 },
+    { id: 'g3-07', grade: 3, number: 7, file: 'data/g3/07.js', questions: g3 },
+    { id: 'g3-08', grade: 3, number: 8, file: 'data/g3/08.js', questions: g3 },
+    { id: 'g3-09', grade: 3, number: 9, file: 'data/g3/09.js', questions: g3 },
+    { id: 'g3-10', grade: 3, number: 10, file: 'data/g3/10.js', questions: g3 },
   ]);
 })();

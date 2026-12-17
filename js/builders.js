@@ -257,5 +257,45 @@
     return trialBalanceForm(tbRows, blanks, opts);
   }
 
-  BK.B = { J, num, fmt, trialBalance, trialBalanceForm, closing, worksheet, adjustedTrialBalanceForm };
+  /** 3級の試験データを標準の大問構成で登録する */
+  function exam3({ number, q1, q2, q2summary, q3, q3summary }) {
+    BK.registerExam({
+      id: 'g3-' + String(number).padStart(2, '0'),
+      grade: 3,
+      number,
+      title: `第${number}回`,
+      questions: [
+        {
+          title: '第1問',
+          points: 45,
+          summary: '仕訳（15問）',
+          instruction:
+            '下記の取引について仕訳しなさい。ただし、勘定科目は、各取引の下の勘定科目から最も適当と思われるものを選び、正しく記入すること。なお、消費税は指示された取引のみ考慮すること。',
+          items: q1,
+        },
+        { title: '第2問', points: 20, summary: q2summary, instruction: '次の各問いに答えなさい。', items: q2 },
+        { title: '第3問', points: 35, summary: q3summary, instruction: '', items: [q3] },
+      ],
+    });
+  }
+
+  /** T字勘定（勘定記入問題の解答欄）。left/right: [[日付, 摘要, 金額], ...]（[[id]] を含めてよい） */
+  function tAccount(title, left, right) {
+    const n = Math.max(left.length, right.length);
+    const cell = (v) => (typeof v === 'number' ? `<td class="num">${fmt(v)}</td>` : `<td>${v == null ? '' : v}</td>`);
+    let rows = '';
+    for (let i = 0; i < n; i++) {
+      const l = left[i] || ['', '', ''];
+      const r = right[i] || ['', '', ''];
+      rows += `<tr>${l.map(cell).join('')}${r.map(cell).join('')}</tr>`;
+    }
+    return `
+      <p><strong>${title}</strong></p>
+      <table>
+        <thead><tr><th>日付</th><th>摘要</th><th>借方</th><th>日付</th><th>摘要</th><th>貸方</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  BK.B = { J, num, fmt, trialBalance, trialBalanceForm, closing, worksheet, adjustedTrialBalanceForm, exam3, tAccount };
 })();
