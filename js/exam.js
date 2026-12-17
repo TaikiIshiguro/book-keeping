@@ -73,7 +73,7 @@
 
     function itemLabel(q, i) {
       const item = exam.questions[q].items[i];
-      return item.type === 'journal' ? String(i + 1) : item.label || String(i + 1);
+      return item.label || String(i + 1);
     }
 
     function renderTabs() {

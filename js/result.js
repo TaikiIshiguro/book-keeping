@@ -29,7 +29,7 @@
           .map((item, i) => {
             const r = graded.questions[q].items[i];
             const ans = (record.answers || {})[`${q}-${i}`];
-            const label = item.type === 'journal' ? `問${i + 1}` : item.label || '';
+            const label = item.label || (item.type === 'journal' ? `問${i + 1}` : '');
             const mark = r.correct ? '<span class="mark ok">○</span>' : r.score > 0 ? '<span class="mark part">△</span>' : '<span class="mark ng">×</span>';
             return `
               <details class="review-item"${r.correct ? '' : ' open'}>

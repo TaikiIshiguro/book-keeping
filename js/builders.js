@@ -297,5 +297,51 @@
       </table>`;
   }
 
-  BK.B = { J, num, fmt, trialBalance, trialBalanceForm, closing, worksheet, adjustedTrialBalanceForm, exam3, tAccount };
+  /** 2級の仕訳問題（1問4点） */
+  function J2(text, choices, debit, credit, explanation, opts) {
+    return J(text, choices, debit, credit, explanation, Object.assign({ points: 4 }, opts || {}));
+  }
+
+  const G2_JOURNAL_INSTRUCTION =
+    '下記の各取引について仕訳しなさい。ただし、勘定科目は、設問ごとに最も適当と思われるものを選ぶこと。';
+
+  /** 2級の試験データを標準の大問構成で登録する */
+  function exam2({ number, q1, q2, q2summary, q3, q3summary, q4, q4summary, q5, q5summary }) {
+    BK.registerExam({
+      id: 'g2-' + String(number).padStart(2, '0'),
+      grade: 2,
+      number,
+      title: `第${number}回`,
+      questions: [
+        { title: '第1問', points: 20, summary: '仕訳（5問）', instruction: G2_JOURNAL_INSTRUCTION, items: q1 },
+        { title: '第2問', points: 20, summary: q2summary, instruction: '', items: q2 },
+        { title: '第3問', points: 20, summary: q3summary, instruction: '', items: q3 },
+        {
+          title: '第4問',
+          points: 28,
+          summary: q4summary,
+          instruction:
+            '(1) は工業簿記の取引について仕訳しなさい。勘定科目は、設問ごとに最も適当と思われるものを選ぶこと。(2) は問題文の指示にしたがって解答しなさい。',
+          items: q4,
+        },
+        { title: '第5問', points: 12, summary: q5summary, instruction: '', items: q5 },
+      ],
+    });
+  }
+
+  BK.B = {
+    J,
+    J2,
+    num,
+    fmt,
+    trialBalance,
+    trialBalanceForm,
+    closing,
+    worksheet,
+    adjustedTrialBalanceForm,
+    exam3,
+    exam2,
+    tAccount,
+    G2_JOURNAL_INSTRUCTION,
+  };
 })();
