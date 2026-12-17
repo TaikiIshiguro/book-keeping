@@ -15,7 +15,7 @@
   function isAnswered(item, ans) {
     if (!ans) return false;
     if (item.type === 'journal') return ans.rows.some((r) => r.da || r.dm || r.ca || r.cm);
-    return Object.values(ans.values).some((v) => v !== '' && v != null);
+    return Object.values(ans.values).some((v) => v !== '' && v != null && v !== false);
   }
 
   /* ---------- 問題文（左ペイン） ---------- */
@@ -70,7 +70,11 @@
     if (res) cls += res.blanks[id] ? ' ok' : ' ng';
     const w = spec.width ? ` style="width:${spec.width}"` : '';
     let field;
-    if (spec.type === 'select') {
+    if (spec.type === 'check') {
+      field = `<input class="${cls} chk" type="checkbox" data-b="${id}"${value ? ' checked' : ''}${ro ? ' disabled' : ''} aria-label="${esc(spec.label || id)}">`;
+      if (res && !res.blanks[id]) field += `<span class="correct-ans">正解：${spec.answer ? '○' : '空欄'}</span>`;
+      return `<span class="blank-wrap">${field}</span>`;
+    } else if (spec.type === 'select') {
       const o = ['<option value=""></option>']
         .concat(spec.options.map((c) => `<option value="${esc(c)}"${c === value ? ' selected' : ''}>${esc(c)}</option>`))
         .join('');
@@ -108,7 +112,7 @@
         ans.rows[+t.dataset.r][t.dataset.f] = t.value;
         onChange(ans);
       } else if (t.dataset.b) {
-        ans.values[t.dataset.b] = t.value;
+        ans.values[t.dataset.b] = t.type === 'checkbox' ? t.checked : t.value;
         onChange(ans);
       }
     });

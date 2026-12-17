@@ -60,6 +60,8 @@
   }
 
   function blankCorrect(spec, value) {
+    if (spec.type === 'check') return !!value === !!spec.answer;
+    if (value == null) value = '';
     const answers = Array.isArray(spec.answer) ? spec.answer : [spec.answer];
     if (spec.type === 'num') {
       const v = parseNum(value);
