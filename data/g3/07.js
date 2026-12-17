@@ -318,7 +318,7 @@
         <li>保険料¥96,000は、X7年8月1日に向こう1年分を支払ったものである。前払分を月割計算で繰り延べる。</li>
         <li>借入金は利率年3％で、利息は毎年1月末に過去1年分を支払っている。2月・3月分の利息を見越し計上する。</li>
         <li>給料の未払分が¥110,000ある。</li>
-        <li>法人税、住民税及び事業税として税引前当期純利益の30％を計上する。なお、仮払法人税等は中間納付額である。</li>
+        <li>法人税、住民税及び事業税が¥${fmt(tax)}と計算されたので、仮払法人税等（中間納付額）との差額を未払法人税等として計上する。</li>
       </ol>`,
     form: `
       <p><strong>貸借対照表</strong>　X8年3月31日</p>
@@ -327,10 +327,10 @@
         <tbody>
           <tr><td>現金</td><td></td><td class="num">${fmt(c.abs('現金'))}</td><td>買掛金</td><td class="num">${fmt(c.abs('買掛金'))}</td></tr>
           <tr><td>普通預金</td><td></td><td>[[ord]]</td><td>借入金</td><td class="num">${fmt(c.abs('借入金'))}</td></tr>
-          <tr><td>売掛金</td><td>[[ar]]</td><td></td><td>未払消費税</td><td>[[vat]]</td></tr>
-          <tr><td>　貸倒引当金</td><td>△[[ara]]</td><td>[[arn]]</td><td>未払費用</td><td>[[accr]]</td></tr>
-          <tr><td>商品</td><td></td><td>[[inv]]</td><td>前受収益</td><td>[[unrev]]</td></tr>
-          <tr><td>前払費用</td><td></td><td>[[prep]]</td><td>未払法人税等</td><td>[[ctax]]</td></tr>
+          <tr><td>売掛金</td><td>[[ar]]</td><td></td><td>（[[vatL]]）消費税</td><td>[[vat]]</td></tr>
+          <tr><td>　貸倒引当金</td><td>△[[ara]]</td><td>[[arn]]</td><td>（[[accrL]]）費用</td><td>[[accr]]</td></tr>
+          <tr><td>商品</td><td></td><td>[[inv]]</td><td>（[[unrevL]]）収益</td><td>[[unrev]]</td></tr>
+          <tr><td>（[[prepL]]）費用</td><td></td><td>[[prep]]</td><td>未払法人税等</td><td>[[ctax]]</td></tr>
           <tr><td>建物</td><td class="num">${fmt(c.abs('建物'))}</td><td></td><td>資本金</td><td class="num">${fmt(c.abs('資本金'))}</td></tr>
           <tr><td>　減価償却累計額</td><td>△[[bldd]]</td><td>[[bldn]]</td><td>繰越利益剰余金</td><td>[[re]]</td></tr>
           <tr><td>備品</td><td>[[eq]]</td><td></td><td></td><td></td></tr>
@@ -368,8 +368,15 @@
       <p>8. 前受分は X8年4月・5月の2か月分：360,000×2/12＝60,000（貸借対照表では「前受収益」）。</p>
       <p>9. 前払分は X8年4月〜7月の4か月分：96,000×4/12＝32,000（「前払費用」）。</p>
       <p>10. 1,200,000×3％×2/12＝6,000。未払給料 110,000 と合わせて「未払費用」${fmt(accrued)} と表示します。</p>
-      <p>12. 税引前当期純利益 ${fmt(pretax)}×30％＝${fmt(tax)}。当期純利益は ${fmt(ni)}、繰越利益剰余金は ${fmt(c.abs('繰越利益剰余金'))}＋${fmt(ni)}＝${fmt(re)}。</p>`,
+      <p>12. 法人税、住民税及び事業税は問題文で与えられた ${fmt(tax)} を計上します（税引前当期純利益は ${fmt(pretax)}）。当期純利益は ${fmt(ni)}、繰越利益剰余金は ${fmt(c.abs('繰越利益剰余金'))}＋${fmt(ni)}＝${fmt(re)}。</p>`,
   };
+
+  BK.B.labelBlanks(q3, [
+    ['prep', 'prepL', '前払', ['前払', '未払']],
+    ['accr', 'accrL', '未払', ['前払', '未払']],
+    ['unrev', 'unrevL', '前受', ['前受', '未収']],
+    ['vat', 'vatL', '未払', ['未払', '仮払', '仮受', '未収']],
+  ]);
 
   exam3({
     number: 7,

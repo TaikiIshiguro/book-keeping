@@ -329,7 +329,24 @@
     });
   }
 
+  /**
+   * 財務諸表の「（　）費用」のように科目名の一部を空欄にする。
+   * list: [[金額の空欄id, 科目名の空欄id, 正解, 選択肢]]。科目名と金額の両方が正しい場合に、元の配点で得点。
+   */
+  function labelBlanks(item, list) {
+    item.groups = item.groups || {};
+    list.forEach(([id, lid, answer, options]) => {
+      const b = item.blanks[id];
+      const g = 'L_' + id;
+      item.groups[g] = b.points || 0;
+      delete b.points;
+      b.group = g;
+      item.blanks[lid] = { type: 'select', options, answer, group: g, width: '5em' };
+    });
+  }
+
   BK.B = {
+    labelBlanks,
     J,
     J2,
     num,

@@ -342,7 +342,7 @@
         <li>保険料¥120,000は、X6年10月1日に向こう1年分を支払ったものである。前払分は月割計算する。</li>
         <li>貸付金¥500,000は、X6年8月1日に年利率2.4％で貸し付けたもので、利息は毎年1月末と7月末に過去6か月分を受け取る契約である。当期の未収分を月割計算で計上する。</li>
         <li>借入金¥1,500,000は、X6年6月1日に年利率2％で借り入れたもので、利息は毎年5月末に過去1年分を支払う契約である。当期の未払分を月割計算で計上する。</li>
-        <li>法人税、住民税及び事業税として税引前当期純利益の30％を計上する。なお、仮払法人税等は中間納付額である。</li>
+        <li>法人税、住民税及び事業税が¥${fmt(tax)}と計算されたので、仮払法人税等（中間納付額）との差額を未払法人税等として計上する。</li>
       </ol>`,
     form: `
       <p><strong>貸借対照表</strong>　X7年3月31日</p>
@@ -353,12 +353,12 @@
           <tr><td>普通預金</td><td></td><td class="num">${fmt(c.abs('普通預金'))}</td><td>買掛金</td><td class="num">${fmt(c.abs('買掛金'))}</td></tr>
           <tr><td>受取手形</td><td>[[trg]]</td><td></td><td>当座借越</td><td>[[od]]</td></tr>
           <tr><td>　貸倒引当金</td><td>△[[tra]]</td><td>[[trn]]</td><td>借入金</td><td class="num">${fmt(c.abs('借入金'))}</td></tr>
-          <tr><td>売掛金</td><td class="num">${fmt(c.abs('売掛金'))}</td><td></td><td>未払消費税</td><td>[[vat]]</td></tr>
-          <tr><td>　貸倒引当金</td><td>△[[ara]]</td><td>[[arn]]</td><td>未払費用</td><td>[[aexp]]</td></tr>
+          <tr><td>売掛金</td><td class="num">${fmt(c.abs('売掛金'))}</td><td></td><td>（[[vatL]]）消費税</td><td>[[vat]]</td></tr>
+          <tr><td>　貸倒引当金</td><td>△[[ara]]</td><td>[[arn]]</td><td>（[[aexpL]]）費用</td><td>[[aexp]]</td></tr>
           <tr><td>商品</td><td></td><td>[[inv]]</td><td>未払法人税等</td><td>[[ctax]]</td></tr>
           <tr><td>貯蔵品</td><td></td><td>[[sto]]</td><td>資本金</td><td class="num">${fmt(c.abs('資本金'))}</td></tr>
-          <tr><td>前払費用</td><td></td><td>[[prep]]</td><td>繰越利益剰余金</td><td>[[re]]</td></tr>
-          <tr><td>未収収益</td><td></td><td>[[accr]]</td><td></td><td></td></tr>
+          <tr><td>（[[prepL]]）費用</td><td></td><td>[[prep]]</td><td>繰越利益剰余金</td><td>[[re]]</td></tr>
+          <tr><td>（[[accrL]]）収益</td><td></td><td>[[accr]]</td><td></td><td></td></tr>
           <tr><td>貸付金</td><td></td><td class="num">${fmt(c.abs('貸付金'))}</td><td></td><td></td></tr>
           <tr><td>建物</td><td class="num">${fmt(c.abs('建物'))}</td><td></td><td></td><td></td></tr>
           <tr><td>　減価償却累計額</td><td>△[[bldd]]</td><td>[[bldn]]</td><td></td><td></td></tr>
@@ -398,9 +398,16 @@
       <p>8. 前払分は X7年4月〜9月の6か月分：120,000×6/12＝60,000。</p>
       <p>9. 未収分は X7年2月・3月の2か月分：500,000×2.4％×2/12＝2,000。</p>
       <p>10. 未払分は X6年6月〜X7年3月の10か月分：1,500,000×2％×10/12＝25,000。</p>
-      <p>11. 税引前当期純利益 ${fmt(pretax)}×30％＝${fmt(tax)}。未払法人税等は ${fmt(tax)}−90,000＝${fmt(tax - 90000)}。</p>
+      <p>11. 法人税、住民税及び事業税は問題文で与えられた ${fmt(tax)} を計上します（税引前当期純利益は ${fmt(pretax)}）。未払法人税等は ${fmt(tax)}−90,000＝${fmt(tax - 90000)}。</p>
       <p>当期純利益 ${fmt(ni)}。繰越利益剰余金は ${fmt(c.abs('繰越利益剰余金'))}＋${fmt(ni)}＝${fmt(re)}。貸借対照表では、前払保険料は「前払費用」、未収利息は「未収収益」、未払利息は「未払費用」と表示します。</p>`,
   };
+
+  BK.B.labelBlanks(q3, [
+    ['prep', 'prepL', '前払', ['前払', '未払']],
+    ['aexp', 'aexpL', '未払', ['前払', '未払']],
+    ['accr', 'accrL', '未収', ['前受', '未収']],
+    ['vat', 'vatL', '未払', ['未払', '仮払', '仮受', '未収']],
+  ]);
 
   BK.registerExam({
     id: 'g3-04',
